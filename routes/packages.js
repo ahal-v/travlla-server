@@ -1,5 +1,6 @@
 import { Router } from "express";
 import Package from "../models/Package.js";
+import { requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -8,7 +9,7 @@ const fail = (res, e) =>
     .status(e.name === "ValidationError" || e.name === "CastError" ? 400 : 500)
     .json({ message: e.message });
 
-// GET /api/packages  (optional ?status=Active)
+// GET /api/packages  (optional ?status=Active) - public
 router.get("/", async (req, res) => {
   try {
     const filter = req.query.status ? { status: req.query.status } : {};
@@ -24,13 +25,13 @@ router.get("/:id", async (req, res) => {
   } catch (e) { fail(res, e); }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAdmin, async (req, res) => {
   try {
     res.status(201).json(await Package.create(req.body));
   } catch (e) { fail(res, e); }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireAdmin, async (req, res) => {
   try {
     const item = await Package.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -41,7 +42,7 @@ router.put("/:id", async (req, res) => {
   } catch (e) { fail(res, e); }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const item = await Package.findByIdAndDelete(req.params.id);
     if (!item) return res.status(404).json({ message: "Package not found" });

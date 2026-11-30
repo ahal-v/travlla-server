@@ -10,6 +10,7 @@ import taxi from "./routes/taxi.js";
 import categories from "./routes/categories.js";
 import auth from "./routes/auth.js";
 import packageBookings from "./routes/packageBookings.js";
+import { guardWrites, taxiGuard } from "./middleware/auth.js";
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing in server/.env");
@@ -19,10 +20,10 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 app.use(express.json());
 app.use("/uploads", express.static(uploadDir));
-app.use("/api/places", places);
-app.use("/api/packages", packages);
-app.use("/api/taxi", taxi);
-app.use("/api/categories", categories);
+app.use("/api/places", guardWrites, places);
+app.use("/api/packages", packages); // admin check packages.js-ullil thanne
+app.use("/api/taxi", taxiGuard, taxi);
+app.use("/api/categories", guardWrites, categories);
 app.use("/api/auth", auth);
 app.use("/api/package-bookings", packageBookings);
 

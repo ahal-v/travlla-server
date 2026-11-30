@@ -2,6 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -13,17 +14,8 @@ const publicUser = (u) => ({
   fullName: u.fullName,
   mobile: u.mobile,
   email: u.email,
+  role: u.role || "user",
 });
-
-const requireAuth = (req, res, next) => {
-  const token = (req.headers.authorization || "").replace("Bearer ", "");
-  try {
-    req.userId = jwt.verify(token, process.env.JWT_SECRET).id;
-    next();
-  } catch {
-    res.status(401).json({ message: "Please login again" });
-  }
-};
 
 router.post("/register", async (req, res) => {
   try {
@@ -45,6 +37,7 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ message: "This email is already registered" });
 
     const hash = await bcrypt.hash(password, 10);
+    // role ivide set cheyyilla, always "user". Admin aakkan makeAdmin.js use cheyyuka
     await User.create({ fullName, mobile, email, password: hash });
     res.status(201).json({ message: "Registered successfully" });
   } catch (e) {
